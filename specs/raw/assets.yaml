@@ -48,23 +48,98 @@ paths:
                       $ref: "#/components/schemas/AssetCatalogGet"
               examples:
                 No Header:
-                  description: "200 OK<br/> Content-Type: application/vnd.deere.axiom.v3+json<br/> x-deere-signature: 5b5392615e4b4e1c92013026f47109bb"
+                  description: "200 OK<br/> Content-Type: application/vnd.deere.axiom.v3+json"
                   value:
-                    links:
-                      - rel: "self"
-                        uri: "https://sandboxapi.deere.com/platform/assetCatalog"
-                    total: 2
-                    values:
-                      - "@type": "ContributedCatalogItem"
-                        assetCategory: "DEVICE"
-                        assetType: "SENSOR"
-                        assetSubType: "ENVIRONMENTAL"
-                        links: []
-                      - "@type": "ContributedCatalogItem"
-                        assetCategory: "DEVICE"
-                        assetType: "SENSOR"
-                        assetSubType: "OTHER"
-                        links: []
+                    - "@type": "ContributedCatalogItem"
+                      assetCategory: "EQUIPMENT"
+                      assetIcon: "truck"
+                      assetSubType: "PICKUP_TRUCK"
+                      assetType: "MACHINE"
+                    - "@type": "ContributedCatalogItem"
+                      assetCategory: "EQUIPMENT"
+                      assetIcon: "truck"
+                      assetSubType: "UTILITY_VEHICLE"
+                      assetType: "MACHINE"
+                    - "@type": "ContributedCatalogItem"
+                      assetCategory: "EQUIPMENT"
+                      assetIcon: "icon-nurse-wagon"
+                      assetSubType: "ANHYDROUS_AMMONIA_TANK"
+                      assetType: "OTHER"
+                    - "@type": "ContributedCatalogItem"
+                      assetCategory: "EQUIPMENT"
+                      assetIcon: "icon-nurse-wagon"
+                      assetSubType: "NURSE_WAGON"
+                      assetType: "OTHER"
+                    - "@type": "ContributedCatalogItem"
+                      assetCategory: "EQUIPMENT"
+                      assetIcon: "icon-technician-truck"
+                      assetSubType: "TECHNICIAN_TRUCK"
+                      assetType: "OTHER"
+                    - "@type": "ContributedCatalogItem"
+                      assetCategory: "EQUIPMENT"
+                      assetIcon: "icon-nurse-truck"
+                      assetSubType: "NURSE_TRUCK"
+                      assetType: "OTHER"
+                    - "@type": "ContributedCatalogItem"
+                      assetCategory: "EQUIPMENT"
+                      assetIcon: "icon-tote-tank"
+                      assetSubType: "TOTE_TANK"
+                      assetType: "OTHER"
+                    - "@type": "ContributedCatalogItem"
+                      assetCategory: "EQUIPMENT"
+                      assetIcon: "icon-cylindrical-tank"
+                      assetSubType: "CYLINDRICAL_TANK"
+                      assetType: "OTHER"
+                    - "@type": "ContributedCatalogItem"
+                      assetCategory: "EQUIPMENT"
+                      assetIcon: "icon-cone-bottom-tank"
+                      assetSubType: "CONE_BOTTOM_TANK"
+                      assetType: "OTHER"
+                    - "@type": "ContributedCatalogItem"
+                      assetCategory: "EQUIPMENT"
+                      assetIcon: "icon-bubble-tank"
+                      assetSubType: "BUBBLE_TANK"
+                      assetType: "OTHER"
+                    - "@type": "ContributedCatalogItem"
+                      assetCategory: "DEVICE"
+                      assetIcon: "icon-generic-device"
+                      assetSubType: "OTHER"
+                      assetType: "SENSOR"
+                    - "@type": "ContributedCatalogItem"
+                      assetCategory: "DEVICE"
+                      assetIcon: "icon-generic-device"
+                      assetSubType: "ENVIRONMENTAL"
+                      assetType: "SENSOR"
+                    - "@type": "ContributedCatalogItem"
+                      assetCategory: "DEVICE"
+                      assetIcon: "icon-grain-device"
+                      assetSubType: "GRAIN_BIN"
+                      assetType: "SENSOR"
+                    - "@type": "ContributedCatalogItem"
+                      assetCategory: "DEVICE"
+                      assetIcon: "icon-irrigation-pivot"
+                      assetSubType: "IRRIGATION_PIVOT"
+                      assetType: "SENSOR"
+                    - "@type": "ContributedCatalogItem"
+                      assetCategory: "DEVICE"
+                      assetIcon: "icon-smart-barn"
+                      assetSubType: "SMART_BARN"
+                      assetType: "SENSOR"
+                    - "@type": "ContributedCatalogItem"
+                      assetCategory: "DEVICE"
+                      assetIcon: "icon-sensor"
+                      assetSubType: "PHYSICAL_WEATHER_STATION"
+                      assetType: "SENSOR"
+                    - "@type": "ContributedCatalogItem"
+                      assetCategory: "DEVICE"
+                      assetIcon: "icon-sensor-weather"
+                      assetSubType: "VIRTUAL_WEATHER_STATION"
+                      assetType: "SENSOR"
+                    - "@type": "ContributedCatalogItem"
+                      assetCategory: "DEVICE"
+                      assetIcon: "icon-sensor-scouting"
+                      assetSubType: "PEST_DETECTION_STATION"
+                      assetType: "SENSOR"
   /assets/{assetId}:
     get:
       tags:
@@ -440,7 +515,7 @@ components:
         application/vnd.deere.axiom.v3+json:
           examples:
             Headers:
-              description: "201 Created<br/> Location: https://sandboxapi.deere.com/platform/assets/beb295d0-48ec-47f9-9fce-0dd52107c662/locations"
+              description: "201 Created"
     "400":
       description: "The request body was malformed or the given query parameters were invalid. For example, it was missing a required field or supplied a read-only value."
       content:
@@ -505,6 +580,9 @@ components:
                   - "@type": "Link"
                     rel: "locations"
                     uri: "https://sandboxapi.deere.com/platform/assets/ASSET_ID/locations"
+                  - "@type": "Link"
+                    rel: "lastKnownLocation"
+                    uri: "https://sandboxapi.deere.com/platform/assets/ASSET_ID/locations?lastKnown=true"
     AssetIdGet:
       description: "The Asset Locations"
       content:
@@ -517,11 +595,12 @@ components:
                   $ref: "#/components/schemas/AssetIdValue"
           examples:
             No Header:
-              description: "200 OK<br/> Content-Type: application/vnd.deere.axiom.v3+json<br/><br/>Note: By default, all location data for the asset is returned."
+              description: "200 OK<br/> Content-Type: application/vnd.deere.axiom.v3+json"
               value:
                 links:
-                  - rel: "self"
-                    uri: "https://sandboxapi.deere.com/platform/assets/ASSET_ID/locations?startDate=2017-09-18T20%3A29%3A59.000Z&endDate=2017-09-18T23%3A29%3A59.000Z"
+                  - "@type": "Link"
+                    rel: "self"
+                    uri: "https://sandboxapi.deere.com/platform/assets/ASSET_ID/locations"
                 total: 3
                 values:
                   - "@type": "ContributedAssetLocation"
@@ -535,16 +614,18 @@ components:
                               - 40.967857
                             type: "Point"
                         type: "GeometryCollection"
+                    id: "LOCATION_ID"
                     measurementData:
                       - "@type": "BasicMeasurement"
+                        id: "MEASUREMENT_ID"
                         name: "name of measurement data with [a link](https://www.example.com)"
                         value: "V1.3"
                         unit: "u1"
                       - "@type": "BasicMeasurement"
+                        id: "MEASUREMENT_ID"
                         name: "a measurement name"
                         value: "V2.3"
                         unit: "u2"
-                    links: []
                   - "@type": "ContributedAssetLocation"
                     timestamp: "2017-09-18T22:29:59.000Z"
                     geometry:
@@ -556,16 +637,18 @@ components:
                               - 40.967857
                             type: "Point"
                         type: "GeometryCollection"
+                    id: "LOCATION_ID"
                     measurementData:
                       - "@type": "BasicMeasurement"
+                        id: "MEASUREMENT_ID"
                         name: "name of measurement data with [a link](https://www.example.com)"
                         value: "V1.4"
                         unit: "u1"
                       - "@type": "BasicMeasurement"
+                        id: "MEASUREMENT_ID"
                         name: "a measurement name"
                         value: "V2.4"
                         unit: "u2"
-                    links: []
                   - "@type": "ContributedAssetLocation"
                     timestamp: "2017-09-18T21:29:59.000Z"
                     geometry:
@@ -577,16 +660,18 @@ components:
                               - 40.967857
                             type: "Point"
                         type: "GeometryCollection"
+                    id: "LOCATION_ID"
                     measurementData:
                       - "@type": "BasicMeasurement"
+                        id: "MEASUREMENT_ID"
                         name: "name of measurement data with [a link](https://www.example.com)"
                         value: "V1.5"
                         unit: "u1"
                       - "@type": "BasicMeasurement"
+                        id: "MEASUREMENT_ID"
                         name: "a measurement name"
                         value: "V2.5"
                         unit: "u2"
-                    links: []
     AssetLocation:
       description: "The Asset Location."
       content:
@@ -603,7 +688,7 @@ components:
             type: "object"
           examples:
             Headers:
-              description: "204 No Content<br/> <br/> Date: Tue, 31 May 2016 08:49:20 GMT<br/> Content-Encoding: gzip<br/> Server: Apache-Coyote/1.1 ADRUM_0: g:ec9c31ed-7102-4117-832e-f6986dc31665<br/> X-Deere-Elapsed-Ms: 449<br/> X-Frame-Options: SAMEORIGIN<br/> ADRUM_1: i:3472<br/> Content-Type: text/plain<br/> ADRUM_2: e:129<br/> ADRUM_3: d:467<br/> Connection: Keep-Alive<br/> Keep-Alive: timeout=5, max=98<br/> Content-Length: 0<br/> X-Deere-Handling-Server: ldxx90tc5"
+              description: "204 No Content"
     CreatePost:
       description: "Create"
       content:
@@ -612,7 +697,7 @@ components:
             type: "object"
           examples:
             Headers:
-              description: "201 Created<br/>Location: https://sandboxapi.deere.com/platform/assets/abx6f24c-2d91-40bd-70e6-0137e6ccbfb0"
+              description: "201 Created"
     Created:
       description: "Created."
       headers:
@@ -635,10 +720,11 @@ components:
                   $ref: "#/components/schemas/AssetCollectionGetValue"
           examples:
             No Header:
-              description: "200 OK<br/> Content-Type: application/vnd.deere.axiom.v3+json<br/> x-deere-signature: 5b5392615e4b4e1c92013026f47109bb"
+              description: "200 OK<br/> Content-Type: application/vnd.deere.axiom.v3+json<br/>"
               value:
                 links:
-                  - rel: "self"
+                  - "@type": "Link"
+                    rel: "self"
                     uri: "https://sandboxapi.deere.com/platform/organizations/ORG_ID/assets"
                 total: 1
                 values:
@@ -659,6 +745,9 @@ components:
                       - "@type": "Link"
                         rel: "locations"
                         uri: "https://sandboxapi.deere.com/platform/assets/ASSET_ID/locations"
+                      - "@type": "Link"
+                        rel: "lastKnownLocation"
+                        uri: "https://sandboxapi.deere.com/platform/assets/ASSET_ID/locations?lastKnown=true"
     Success:
       description: "Success."
   schemas:
