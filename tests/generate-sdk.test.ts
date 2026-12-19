@@ -1,6 +1,7 @@
 import assert from 'node:assert';
 import { describe, it } from 'node:test';
 import {
+  assertQueryParameterName,
   buildMethodJsDoc,
   buildMethodParams,
   buildPathTemplate,
@@ -230,8 +231,39 @@ describe('isCollectionEndpoint', () => {
     assert.strictEqual(isCollectionEndpoint('/users/@currentUser', 'get', ['@currentUser']), false);
   });
 
+  it('treats the parent of a field as one item, whatever its path parameters are called', () => {
+    for (const path of [
+      '/organizations/{orgId}/fields/{fieldId}/parent',
+      '/organizations/{organizationId}/fields/{id}/parent',
+    ]) {
+      assert.strictEqual(isCollectionEndpoint(path, 'get'), false);
+    }
+    assert.strictEqual(
+      isCollectionEndpoint('/organizations/{orgId}/fields/{fieldId}/children', 'get'),
+      true
+    );
+  });
+
   it('is never a collection for non-GET methods', () => {
     assert.strictEqual(isCollectionEndpoint('/organizations', 'post'), false);
+  });
+});
+
+describe('assertQueryParameterName', () => {
+  it('accepts the kinds of name the specs use', () => {
+    for (const name of ['createdAfter', 'organizationRole.type', 'page-size', 'item_limit', 'x1']) {
+      assert.doesNotThrow(() => assertQueryParameterName(name, 'test'), name);
+    }
+  });
+
+  it('refuses stray punctuation and names the operation', () => {
+    for (const name of ['createdAfter,', 'a b', '', '.type', 'type.', 'a..b', 'a=b', 'a&b', ' a']) {
+      assert.throws(
+        () => assertQueryParameterName(name, 'demo.yaml GET /connections'),
+        /demo\.yaml GET \/connections: query parameter name/,
+        JSON.stringify(name)
+      );
+    }
   });
 });
 

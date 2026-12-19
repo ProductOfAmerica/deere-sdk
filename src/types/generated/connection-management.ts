@@ -53,7 +53,40 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    get?: never;
+    /**
+     * Retrieve a single connection by connection ID
+     * @description Retrieve a single connection by ID. Calling client must be associated with the connection to view it.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description The identifier of the connection */
+          connectionId: components['parameters']['ConnectionId'];
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description A single connection */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ConnectionV2'];
+          };
+        };
+        /** @description Requester not authorized to view the requested connection */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
     put?: never;
     post?: never;
     /**
@@ -148,16 +181,70 @@ export interface components {
       /** @description Link to the delete action */
       links?: components['schemas']['Link'][];
     };
-    ConnectionsResponse: {
+    /**
+     * @example {
+     *       "id": "abc123",
+     *       "orgId": 2551,
+     *       "partnerOrgId": 2101,
+     *       "orgName": "Spahn Ranch",
+     *       "createdBy": "johndoe123",
+     *       "created": "2020-01-01T00:00:00Z",
+     *       "permissions": "[1001, 1002]"
+     *     }
+     */
+    ConnectionV2: {
+      /** @example abc123 */
+      id: string;
+      /**
+       * Format: int32
+       * @example 2551
+       */
+      orgId: number;
+      /**
+       * Format: int32
+       * @example 2101
+       */
+      partnerOrgId?: number;
+      /**
+       * @description Name of the organization
+       * @example Spahn Ranch
+       */
+      orgName?: string;
+      /**
+       * @description ID of the user that created the connection
+       * @example johndoe123
+       */
+      createdBy?: string;
+      /**
+       * @description ISO date the connection was created.
+       * @example 2020-01-01T00:00:00Z
+       */
+      created?: string;
+      /**
+       * @description An array of permission IDs for the connection
+       * @example [1001, 1002]
+       */
+      permissions?: unknown[];
+      /** @description Link to the delete action */
       links?: components['schemas']['Link'][];
+    };
+    ConnectionsResponse: {
+      links: components['schemas']['Link'][];
       /**
        * Format: int32
        * @example 1
        */
-      total?: number;
-      values?: components['schemas']['Connection'][];
+      total: number;
+      values: components['schemas']['Connection'][];
     };
-    /** @description Link to the delete action */
+    /**
+     * @description Link to the delete action
+     * @example {
+     *       "@type": "Link",
+     *       "rel": "get",
+     *       "uri": "https://api.deere.com/platform/connections/abc123"
+     *     }
+     */
     Link: {
       /**
        * @default Link

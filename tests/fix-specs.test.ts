@@ -4,8 +4,10 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import * as yaml from 'yaml';
 import {
+  fixParameterNames,
   fixProseEnums,
   isDocumentationKey,
+  type ParameterNameFix,
   PROSE_ENUM_FIXES,
   type ProseEnumFix,
   restoreEquipmentItemRefs,
@@ -305,6 +307,38 @@ describe('fix-specs utilities', () => {
     it('is a no-op for specs without components.responses or components.schemas', () => {
       assert.strictEqual(restoreEquipmentItemRefs({}), 0);
       assert.strictEqual(restoreEquipmentItemRefs({ components: {} }), 0);
+    });
+  });
+
+  describe('fixParameterNames', () => {
+    const FIX: ParameterNameFix = {
+      spec: 'connection-management',
+      parameter: 'CreatedAfter',
+      published: 'createdAfter,',
+      name: 'createdAfter',
+      evidence: 'test fixture',
+    };
+    const named = (name: string) => ({
+      components: { parameters: { CreatedAfter: { name, in: 'query' } } },
+    });
+
+    it('corrects the registered misprint and nothing else on the parameter', () => {
+      const spec = named('createdAfter,');
+      assert.strictEqual(fixParameterNames(spec, 'connection-management', [FIX]), 1);
+      assert.deepStrictEqual(spec, named('createdAfter'));
+    });
+
+    it('skips a corrected name, another misprint, another spec and a missing parameter', () => {
+      for (const [spec, specName] of [
+        [named('createdAfter'), 'connection-management'],
+        [named('createdAfter;'), 'connection-management'],
+        [named('createdAfter,'), 'files'],
+        [{}, 'connection-management'],
+      ] as const) {
+        const before = structuredClone(spec);
+        assert.strictEqual(fixParameterNames(spec, specName, [FIX]), 0);
+        assert.deepStrictEqual(spec, before);
+      }
     });
   });
 

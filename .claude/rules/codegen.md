@@ -61,7 +61,9 @@ The one exception is sibling operations that differ **only** by param name (crop
 `GET /cropTypes/{name}` and `GET /cropTypes/{id}`): those match by exact raw path, so a rename inside such a set
 surfaces as breaking for a human to reconcile. `listAll` never appears in the manifest; it is always derived from a
 `list` collection GET. New operations receive deterministic proposed names (verb plus the capitalized last
-non-param segment, with a documented tiebreak chain; no positional counters).
+non-param segment, with a documented tiebreak chain; no positional counters). A GET whose path ends in a plain word is
+taken for a list, in its name and its return type. When Deere documents a single item there, add the path to
+`SINGLE_ITEM_PATHS` in `scripts/lib/sdk-gen-utils.ts` before the method is first released.
 
 Editing the `name:` values is how you approve an upstream change: repoint an entry's `op:` to a renamed path
 (the name, hence the public method, is preserved), or delete an entry to drop a removed endpoint's method (a
@@ -246,6 +248,10 @@ handled, and a generator never builds quotes or a comment around spec text itsel
   written unescaped into a template literal and supply parameter identifiers), `assertEnvironmentName` for environment
   names (substituted into a hostname at run time). A failure means upstream published a new shape; widen the grammar
   there once a person has looked.
+- A query parameter's name is escaped like any text, and also checked, by `assertQueryParameterName` in
+  `scripts/lib/sdk-gen-utils.ts`. The pinned signature has only the member of `params`, the name without its
+  punctuation, so `createdAfter,` (published 2026-12-18) changed what would be sent and no signature. Correct a
+  misprint in `PARAMETER_NAME_FIXES` (`scripts/lib/spec-utils.ts`).
 - `generate-api-servers` classifies a spec as `unavailable` when its server URL is not a plain https base on deere.com
   (no credentials, query or fragment, and `{environment}` named exactly once in a template), and refuses a path-level
   one outright. The resolver appends the request path to that string, so anything else would send requests to another

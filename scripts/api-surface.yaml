@@ -133,6 +133,9 @@ specs:
     - op: GET /connections
       name: list
       signature: "(params?: { createdAfter?: string }, options?: RequestOptions) => PaginatedResponse<components['schemas']['Connection']>"
+    - op: GET /connections/{connectionId}
+      name: get
+      signature: "(string, options?: RequestOptions) => components['schemas']['ConnectionV2']"
   crop-types:
     - op: GET /cropTypes
       name: list
@@ -244,12 +247,24 @@ specs:
     - op: GET /organizations/{orgId}/fields/{fieldId}
       name: get
       signature: "(string, string, params?: { embed?: string[] }, options?: RequestOptions) => components['schemas']['FieldResponse']"
+    - op: GET /organizations/{orgId}/fields/{fieldId}/children
+      name: listChildren
+      signature: "(string, string, options?: RequestOptions) => PaginatedResponse<components['schemas']['FieldDisplay']>"
     - op: GET /organizations/{orgID}/fields/{id}/clients
       name: listClients
       signature: "(string, string, options?: RequestOptions) => PaginatedResponse<components['schemas']['FieldResponse']>"
     - op: GET /organizations/{orgId}/fields/{fieldId}/farms
       name: listFarms
       signature: "(string, string, params?: { embed?: string[] }, options?: RequestOptions) => PaginatedResponse<components['schemas']['GetFarm']>"
+    - op: GET /organizations/{orgId}/fields/{fieldId}/parent
+      name: getParent
+      signature: "(string, string, options?: RequestOptions) => components['schemas']['ParentFieldResponse']"
+    - op: POST /organizations/{orgId}/field/{fieldId}/merge
+      name: merge
+      signature: "(string, string, data: components['schemas']['FieldMergeUnmergeRequest'], options?: RequestOptions) => components['schemas']['FieldMergeUnmerge']"
+    - op: POST /organizations/{orgId}/field/{fieldId}/unmerge
+      name: unmerge
+      signature: "(string, string, data: components['schemas']['FieldMergeUnmergeRequest'], options?: RequestOptions) => components['schemas']['FieldMergeUnmerge']"
     - op: POST /organizations/{orgId}/fields
       name: create
       signature: "(string, data: Record<string, unknown>, options?: RequestOptions) => void"

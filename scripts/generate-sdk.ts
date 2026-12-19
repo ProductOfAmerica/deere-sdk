@@ -27,6 +27,7 @@ import {
 } from './lib/api-surface.js';
 import { assertPathKey, jsDocText, tsStringLiteral } from './lib/emit.js';
 import {
+  assertQueryParameterName,
   buildMethodJsDoc,
   buildMethodParams,
   buildPathTemplate,
@@ -380,6 +381,13 @@ function parseSpec(specPath: string): GeneratedApi | null {
             description: param.description,
           });
         }
+      }
+
+      for (const { name } of queryParams) {
+        assertQueryParameterName(
+          cleanParamName(name),
+          `${specName}.yaml ${method.toUpperCase()} ${path}`
+        );
       }
 
       // Extract request body schema reference

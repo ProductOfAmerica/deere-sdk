@@ -389,3 +389,53 @@ export function fixProseEnums(
   }
   return fixed;
 }
+
+/** One parameter whose name John Deere misprinted. */
+export interface ParameterNameFix {
+  /** Spec the entry applies to. The same parameter in another spec is never touched. */
+  spec: string;
+  /** The `components.parameters` entry that carries the name. */
+  parameter: string;
+  /** The exact name John Deere published. */
+  published: string;
+  /** The name to send instead. */
+  name: string;
+  /** What was observed, and what was not, so the claim can be re-checked. */
+  evidence: string;
+}
+
+export const PARAMETER_NAME_FIXES: readonly ParameterNameFix[] = [
+  {
+    spec: 'connection-management',
+    parameter: 'CreatedAfter',
+    published: 'createdAfter,',
+    name: 'createdAfter',
+    evidence:
+      'specs/raw/connection-management.yaml, fetched 2026-12-18: the name gained a trailing comma, ' +
+      'with the description and the schema unchanged. Every version committed before has ' +
+      '"createdAfter". Only the document was observed, not what the API accepts.',
+  },
+];
+
+/**
+ * Apply `fixes` to one spec. Returns the number of names corrected. An entry
+ * whose published name is gone is skipped: either John Deere corrected it, or
+ * it is misprinted another way, which assertQueryParameterName stops on.
+ */
+export function fixParameterNames(
+  spec: Record<string, unknown>,
+  specName: string,
+  fixes: readonly ParameterNameFix[] = PARAMETER_NAME_FIXES
+): number {
+  const components = isRecord(spec.components) ? spec.components : {};
+  const parameters = isRecord(components.parameters) ? components.parameters : {};
+  let fixed = 0;
+  for (const fix of fixes) {
+    if (fix.spec !== specName) continue;
+    const parameter = parameters[fix.parameter];
+    if (!isRecord(parameter) || parameter.name !== fix.published) continue;
+    parameter.name = fix.name;
+    fixed += 1;
+  }
+  return fixed;
+}

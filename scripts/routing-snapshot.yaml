@@ -78,9 +78,13 @@ routes:
     /organizations/{orgId}/fields/{fieldId}/fieldOperations: https://api.deere.com/platform
   fields:
     /organizations/{orgID}/fields/{id}/clients: https://api.deere.com/platform
+    /organizations/{orgId}/field/{fieldId}/merge: https://api.deere.com/platform
+    /organizations/{orgId}/field/{fieldId}/unmerge: https://api.deere.com/platform
     /organizations/{orgId}/fields: https://api.deere.com/platform
     /organizations/{orgId}/fields/{fieldId}: https://api.deere.com/platform
+    /organizations/{orgId}/fields/{fieldId}/children: https://api.deere.com/platform
     /organizations/{orgId}/fields/{fieldId}/farms: https://api.deere.com/platform
+    /organizations/{orgId}/fields/{fieldId}/parent: https://api.deere.com/platform
   files:
     /fileTransfers: https://api.deere.com/platform
     /fileTransfers/{id}: https://api.deere.com/platform

@@ -196,7 +196,7 @@ Two methods that previously returned 404 now work, with no signature change: `de
 | API                                                                       | Property                     | Methods | Description                       |
 |---------------------------------------------------------------------------|------------------------------|---------|-----------------------------------|
 | [Organizations](https://developer.deere.com/dev-docs/organizations)       | `deere.organizations`        | 4       | Organization management           |
-| [Fields](https://developer.deere.com/dev-docs/fields)                     | `deere.fields`               | 8       | Field CRUD and boundaries         |
+| [Fields](https://developer.deere.com/dev-docs/fields)                     | `deere.fields`               | 12      | Field CRUD and boundaries         |
 | [Farms](https://developer.deere.com/dev-docs/farms)                       | `deere.farms`                | 8       | Farm management                   |
 | [Boundaries](https://developer.deere.com/dev-docs/boundaries)             | `deere.boundaries`           | 8       | Field boundary management         |
 | [Clients](https://developer.deere.com/dev-docs/clients)                   | `deere.clients`              | 8       | Customer management               |
@@ -212,7 +212,7 @@ Two methods that previously returned 404 now work, with no signature change: `de
 | [Users](https://developer.deere.com/dev-docs/users)                       | `deere.users`                | 3       | User information                  |
 | [Assets](https://developer.deere.com/dev-docs/assets)                     | `deere.assets`               | 9       | Asset tracking                    |
 | [Webhooks](https://developer.deere.com/dev-docs/webhook)                  | `deere.webhook`              | 7       | Event subscriptions               |
-| [Connections](https://developer.deere.com/dev-docs/connection-management) | `deere.connectionManagement` | 4       | OAuth connections                 |
+| [Connections](https://developer.deere.com/dev-docs/connection-management) | `deere.connectionManagement` | 5       | OAuth connections                 |
 
 `deere.organizations.listOrganizations` is deprecated: John Deere now documents `GET /users/{userName}/organizations` in the Users API, so use `deere.users.listOrganizations` (same arguments and response). The deprecated method keeps working and is removed in the next major version.
 
