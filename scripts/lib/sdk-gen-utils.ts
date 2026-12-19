@@ -298,13 +298,49 @@ export function clientCallArguments(op: ParamListOp, where: string): string[] {
 }
 
 /**
+ * Letters, digits and underscores, in parts joined by single dots or hyphens.
+ * Every query parameter of the committed specs fits (measured 2026-12-18).
+ */
+const QUERY_PARAMETER_NAME = /^[A-Za-z0-9_]+([.-][A-Za-z0-9_]+)*$/;
+
+/**
+ * Throws unless `name`, a query parameter as it will be sent, looks like one.
+ *
+ * The member of `params` a caller writes is the name without its punctuation,
+ * and only that member is in the pinned signature. So when Deere published
+ * "createdAfter," the signature stayed the same, and the filter would have been
+ * sent under the misprinted name by a release nobody looked at.
+ */
+export function assertQueryParameterName(name: string, where: string): void {
+  if (QUERY_PARAMETER_NAME.test(name)) return;
+  throw new Error(
+    `${where}: query parameter name ${JSON.stringify(name)} has characters a name should not ` +
+      `have, and the generated method would send it as it stands. If it is a misprint, correct it ` +
+      `in PARAMETER_NAME_FIXES (scripts/lib/spec-utils.ts); if John Deere really publishes this, ` +
+      `widen QUERY_PARAMETER_NAME in scripts/lib/sdk-gen-utils.ts.`
+  );
+}
+
+/**
+ * GETs that return one item although their path ends in a plain word, with
+ * path parameter names left out. Nothing in a path tells these from a list, and
+ * a method published as a list can only be corrected in a major version.
+ */
+const SINGLE_ITEM_PATHS: ReadonlySet<string> = new Set([
+  // Documented with one field as its schema and its example, and with a 404
+  // when the field has no parent.
+  '/organizations/{}/fields/{}/parent',
+]);
+
+/**
  * Whether a GET addresses a collection (paginated list) rather than one item.
  *
  * A last segment that is a `{param}` is item access. So is a literal last
  * segment that the operation itself declares as an `in: path` parameter: Deere
  * models aliases such as `GET /users/@currentUser` that way (a literal stand-in
  * for `{username}`), and treating them as collections would type a single
- * resource as `PaginatedResponse` and name its method `list...`.
+ * resource as `PaginatedResponse` and name its method `list...`. The rest are
+ * listed in SINGLE_ITEM_PATHS.
  */
 export function isCollectionEndpoint(
   path: string,
@@ -314,6 +350,7 @@ export function isCollectionEndpoint(
   if (method !== 'get') return false;
   const lastSegment = path.split('/').pop() || '';
   if (lastSegment.startsWith('{')) return false;
+  if (SINGLE_ITEM_PATHS.has(path.replace(/\{[^}]*\}/g, '{}'))) return false;
   return !declaredPathParamNames.includes(lastSegment);
 }
 

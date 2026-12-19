@@ -971,7 +971,7 @@ export interface components {
        */
       extent?: unknown;
       /**
-       * @description Numeric values in the legend's ranges are measurements in this unit. The unit depends on the Accept-UOM-System header for the MapImage request.
+       * @description Numeric values in the legend\'s ranges are measurements in this unit. The unit depends on the Accept-UOM-System header for the MapImage request.
        * @example cm
        */
       unitId?: string;
@@ -1180,12 +1180,12 @@ export interface components {
       field?: unknown;
       /**
        * @description Field Operations Link.
-       * @example https://sandboxapi.deere.com/platform/fieldOperations/MjIzMDMxXzU4NDFkMDM2YTA2ZDkwMDk3MGYyNDJkNA
+       * @example https://sandboxapi.deere.com/platform/fieldOperations/MjIzMDMxXzU4NDFkZGY1/measurementType/TillageDepthTarget
        */
       fieldOperation?: unknown;
       /**
        * @description Field Operation Measurements Link.
-       * @example https://sandboxapi.deere.com/platform/fieldOperations/MjIzMDMxXzU4NDFkMDM2YTA2ZDkwMDk3MGYyNDJkNA/measurementTypes/TillageDepthTarget
+       * @example https://sandboxapi.deere.com/platform/fieldOperations/MjIzMDMxXzU4NDFkZGY1/measurementTypes/TillageDepthTarget
        */
       measurementType?: unknown;
     };

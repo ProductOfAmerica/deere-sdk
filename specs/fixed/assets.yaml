@@ -40,8 +40,10 @@ paths:
           content:
             application/vnd.deere.axiom.v3+json:
               schema:
+                type: "object"
                 properties:
                   values:
+                    type: "array"
                     items:
                       $ref: "#/components/schemas/AssetCatalogGet"
               examples:
@@ -384,13 +386,6 @@ paths:
         "429":
           $ref: "#/components/responses/429"
 components:
-  headers:
-    Location:
-      description: "URI to the created resource"
-      example: "https://sandboxapi.deere.com/platform/assets/7a300c61-a663-4c2b-9ec5-967a9c5b4776/locations"
-      schema:
-        type: "string"
-        format: "uri"
   parameters:
     AssetId:
       name: "assetId"
@@ -523,14 +518,7 @@ components:
       content:
         application/vnd.deere.axiom.v3+json:
           schema:
-            type: "object"
-            properties:
-              links:
-                items:
-                  $ref: "#/components/schemas/AssetCollectionGetLink2"
-              values:
-                items:
-                  $ref: "#/components/schemas/AssetGetValues"
+            $ref: "#/components/schemas/AssetGetValues"
           examples:
             No Header:
               description: "200 OK Content-Type: application/vnd.deere.axiom.v3+json"
@@ -562,7 +550,17 @@ components:
           schema:
             type: "object"
             properties:
+              links:
+                items:
+                  description: "array containing the link to self"
+                  type: "Link"
+                  $ref: "#/components/schemas/AssetCollectionGetLink"
+              total:
+                description: "number of asset locations returned for asset"
+                type: "integer"
+                example: 1
               values:
+                type: "array"
                 items:
                   $ref: "#/components/schemas/AssetIdValue"
           examples:
@@ -644,14 +642,6 @@ components:
                         name: "a measurement name"
                         value: "V2.5"
                         unit: "u2"
-    AssetLocation:
-      description: "The Asset Location."
-      content:
-        "*/*":
-          schema:
-            type: "array"
-            items:
-              $ref: "#/components/schemas/AssetLocation"
     AssetPut:
       description: "Success"
       content:
@@ -670,13 +660,6 @@ components:
           examples:
             Headers:
               description: "201 Created"
-    Created:
-      description: "Created."
-      headers:
-        Location:
-          description: "https://sandboxapi.deere.com/platform/asset/1234"
-          schema:
-            type: "string"
     GetOrgId:
       description: "A collection of Assets"
       content:
@@ -686,9 +669,17 @@ components:
             properties:
               links:
                 items:
+                  description: "array containing the link to self"
+                  type: "Link"
                   $ref: "#/components/schemas/AssetCollectionGetLink"
+              total:
+                type: "integer"
+                description: "number of assets returned"
+                example: 3
               values:
                 items:
+                  description: "array of asset objects for org"
+                  type: "ContributedAsset"
                   $ref: "#/components/schemas/AssetCollectionGetValue"
           examples:
             No Header:
@@ -720,8 +711,6 @@ components:
                       - "@type": "Link"
                         rel: "lastKnownLocation"
                         uri: "https://sandboxapi.deere.com/platform/assets/ASSET_ID/locations?lastKnown=true"
-    Success:
-      description: "Success."
   schemas:
     400Errors:
       properties:
@@ -750,193 +739,122 @@ components:
                 example: "title"
         otherAttributes:
           type: "object"
-    Asset:
-      allOf:
-        - $ref: "#/components/schemas/UpdateAsset"
-        - type: "object"
-          properties:
-            lastModifiedDate:
-              type: "string"
-              description: "A timestamp of the date and time the last operation was performed on this item."
-              format: "date-time"
-              readOnly: true
-            lastKnownLocation:
-              $ref: "#/components/schemas/LastKnownLocation"
-    AssetCatalogCollection:
-      type: "object"
-      allOf:
-        - $ref: "#/components/schemas/CollectionBase"
-        - properties:
-            values:
-              type: "array"
-              items:
-                $ref: "#/components/schemas/AssetCatalogItem"
     AssetCatalogGet:
       properties:
+        "@type":
+          description: "type of object being returned"
+          example: "ContributedCatalogItem"
+          type: "string"
         assetCategory:
           description: "Asset Category"
           example: "DEVICE"
           type: "string"
-        assetType:
-          description: "Asset Type"
-          example: "SENSOR"
+        assetIcon:
+          description: "icon associated with asset"
+          example: "truck"
           type: "string"
         assetSubType:
           description: "Asset Sub Type"
           example: "OTHER"
           type: "string"
-    AssetCatalogItem:
-      required:
-        - "assetCategory"
-        - "assetSubType"
-        - "assetType"
-      type: "object"
+        assetType:
+          description: "Asset Type"
+          example: "SENSOR"
+          type: "string"
+    AssetCollectionGetLink:
       properties:
         "@type":
           type: "string"
-          example: "ContributedCatalogItem"
-        assetCategory:
-          $ref: "#/components/schemas/AssetCategory"
-        assetType:
-          $ref: "#/components/schemas/AssetType"
-        assetSubType:
-          $ref: "#/components/schemas/AssetSubType"
-        links:
-          type: "array"
-          items:
-            properties:
-              rel:
-                type: "string"
-                description: "Links relavent to exploring the collection."
-                example: "self"
-              uri:
-                type: "string"
-                description: "The URI to the related resource."
-                format: "uri"
-                example: "https://sandboxapi.deere.com/platform/resources/61265"
-    AssetCategory:
-      type: "string"
-      example: "DEVICE"
-    AssetCollection:
-      type: "object"
-      allOf:
-        - $ref: "#/components/schemas/CollectionBase"
-        - properties:
-            values:
-              type: "array"
-              items:
-                $ref: "#/components/schemas/Asset"
-    AssetCollectionGetLink:
-      properties:
-        self:
+          description: "type of object being returned"
+          example: "Link"
+        rel:
+          type: "string"
+          description: "describes what the url points to relative to the endpoint being called"
+          example: "self"
+        uri:
+          type: "string"
+          description: "relative url to the resource being retrieved"
           example: "https://sandboxapi.deere.com/platform/organizations/ORG_ID/assets"
-          description: "This Asset List Link."
-        organization:
-          example: "https://sandboxapi.deere.com/platform/organizations/ORG_ID"
-          description: "Organizations Link."
-        locations:
-          example: "https://sandboxapi.deere.com/platform/assets/ASSET_ID/locations"
-          description: "Link to get location data for the asset."
-    AssetCollectionGetLink2:
-      properties:
-        organization:
-          example: "https://sandboxapi.deere.com/platform/organizations/ORG_ID"
-          description: "Organizations Link."
-        locations:
-          example: "https://sandboxapi.deere.com/platform/assets/ASSET_ID/locations"
-          description: "Link to get location data for the asset."
     AssetCollectionGetValue:
       properties:
-        links:
-          description: "Links to related resources in the Deere ecosystem."
-          example: "See \"Available Links\" below"
-          type: "array"
-        total:
-          description: "Count of Assets in response"
-          example: "3"
-          type: "number"
-        values:
-          description: "The primary resource listing."
-          example: "---"
-          type: "array"
-        Asset Details:
-          properties:
-            id:
-              description: "The ID of the asset."
-              example: "ab2c95d0-48ec-47f9-9fce-9ff42107c662"
-              type: "string"
-              format: "uuid"
-            title:
-              description: "The name of the asset."
-              example: "Water sensor"
-              type: "string"
-            assetCategory:
-              description: "Asset Category"
-              example: "DEVICE"
-              type: "string"
-            assetType:
-              description: "Asset Type"
-              example: "SENSOR"
-              type: "string"
-            assetSubType:
-              description: "Asset Sub Type"
-              example: "OTHER"
-              type: "string"
-            lastModifiedDate:
-              description: "A timestamp of the date and time the last operation was performed on this item. All timestamps follow the ISO 8601 standard format."
-              example: "2015-04-30T10:23:50.000Z"
-              type: "string"
-              format: "date-time"
-            lastKnownLocation:
-              description: "The Asset Location with the most recent timestamp. Included if embed is requested."
-              example: "See sample response below"
-              type: "object"
-    AssetGetValues:
-      properties:
+        "@type":
+          description: "type of value being returned"
+          example: "ContributedAsset"
+          type: "string"
+        assetCategory:
+          description: "Asset Category"
+          example: "DEVICE"
+          type: "string"
+        assetSubType:
+          description: "Asset Sub Type"
+          example: "OTHER"
+          type: "string"
+        assetType:
+          description: "Asset Type"
+          example: "SENSOR"
+          type: "string"
         id:
           description: "The ID of the asset."
           example: "ab2c95d0-48ec-47f9-9fce-9ff42107c662"
           type: "string"
           format: "uuid"
+        lastModifiedDate:
+          description: "A timestamp of the date and time the last operation was performed on this item. All timestamps follow the ISO 8601 standard format."
+          example: "2015-04-30T10:23:50.000Z"
+          type: "string"
+          format: "date-time"
+        links:
+          description: "array containing links to self, organization, locations, and lastKnownLocation"
+          type: "array"
         title:
           description: "The name of the asset."
           example: "Water sensor"
           type: "string"
-        assetCategory:
-          description: "Asset Category"
-          example: "DEVICE"
-          type: "string"
-        assetType:
-          description: "Asset Type"
-          example: "SENSOR"
-          type: "string"
-        assetSubType:
-          description: "Asset Sub Type"
-          example: "OTHER"
-          type: "string"
-        lastModifiedDate:
-          description: "All timestamps follow the ISO 8601 standard format."
-          example: "2015-04-30T10:23:50.000Z"
-          type: "string"
-          format: "date-time"
         lastKnownLocation:
-          description: "Location data about the asset. Included if embed is requested."
-          example: "See sample response below"
           type: "object"
+          description: "The most recent asset location. Included if embed is requested."
     AssetIdValue:
+      type: "object"
       properties:
+        "@type":
+          type: "string"
+          description: "type of object being returned"
+          example: "ContributedAssetLocation"
+        geometry:
+          type: "string"
+          description: "holds geometry data"
+        id:
+          type: "string"
+          format: "uuid"
+          description: "id of the ContributedAssetLocation"
+        measurementData:
+          items:
+            type: "object"
+            description: "array of BasicMeasurement objects returned for a location"
+            properties:
+              "@type":
+                type: "string"
+                description: "type of object being returned"
+                example: "BasicMeasurement"
+              id:
+                type: "string"
+                format: "uuid"
+                description: "id of the BasicMeasurement"
+              name:
+                type: "string"
+                description: "name of the measurement"
+              unit:
+                type: "string"
+                description: "unit of measurement"
+              value:
+                type: "string"
+                description: "value of measurement"
+          type: "array"
         timestamp:
-          description: "All timestamps follow the ISO 8601 standard format."
           type: "string"
           format: "date-time"
-          example: "2015-04-30T10:23:50.000Z"
-        geometry:
-          description: "GeoJSON representation of the asset location."
-          example: "See sample request below."
-        measurementData:
-          type: "array"
-          description: "List of measurement data to be associated with the asset."
-          example: "See sample request below"
+          description: "timestamp associated with the location"
+          example: "2017-09-17T21:29:59.000Z"
     AssetIdValuePost:
       properties:
         timestamp:
@@ -947,113 +865,11 @@ components:
         geometry:
           description: "GeoJSON representation of the asset location."
           type: "string"
-          example: "See sample request below."
+          example: "\"{\\\"type\\\": \\\"Feature\\\", \\\"geometry\\\": {\\\"geometries\\\": [{\\\"coordinates\\\": [-93.776179, 40.967857], \\\"type\\\": \\\"Point\\\"}], \\\"type\\\": \\\"GeometryCollection\\\"}}\""
         measurementData:
           type: "array"
           description: "List of measurement data to be associated with the asset."
           example: "See sample request below"
-    AssetLocation:
-      allOf:
-        - $ref: "#/components/schemas/AssetLocationBase"
-      description: "A point in time geolocation or measurments broadcast by an Asset, a series of Asset Locations track an Asset's movement and/or measurement changes. Either `geometry` or `measurementData` is required and both are allowed."
-    AssetLocationBase:
-      required:
-        - "timestamp"
-      type: "object"
-      properties:
-        "@type":
-          type: "string"
-          example: "ContributedAssetLocation"
-        timestamp:
-          description: "ISO 8601 Date and time in UTC the `measurementData` and/or `geometry` were recorded by the Asset"
-          example: "2019-07-12T21:29:50.000Z"
-          type: "string"
-          format: "date-time"
-        geometry:
-          type: "string"
-          description: "stringified [GeoJSON Point (RFC 7946)](https://tools.ietf.org/html/rfc7946#section-3.1.2) identifying the Asset geolocation"
-          example: "{ \"type\": \"Feature\", \"geometry\": { \"geometries\": [ { \"coordinates\": [ -94.5609911, 42.3428859 ], \"type\": \"Point\" } ], \"type\": \"GeometryCollection\" } }"
-        measurementData:
-          type: "array"
-          items:
-            $ref: "#/components/schemas/MeasurementData"
-    AssetLocationCollection:
-      type: "object"
-      allOf:
-        - $ref: "#/components/schemas/CollectionBase"
-        - properties:
-            values:
-              type: "array"
-              items:
-                $ref: "#/components/schemas/AssetLocation"
-    AssetSubType:
-      type: "string"
-      example: "ENVIRONMENTAL"
-    AssetType:
-      type: "string"
-      example: "SENSOR"
-    CollectionBase:
-      type: "object"
-      properties:
-        links:
-          type: "array"
-          items:
-            properties:
-              rel:
-                type: "string"
-                description: "Links relavent to exploring the collection."
-                example: "self"
-              uri:
-                type: "string"
-                description: "The URI to the related resource."
-                format: "uri"
-                example: "https://sandboxapi.deere.com/platform/resources/61265"
-        total:
-          type: "number"
-          example: 1
-    ContributionDefinitionLink:
-      type: "object"
-      properties:
-        "@type":
-          type: "string"
-          example: "Link"
-        rel:
-          type: "string"
-          description: "The relation of the object to the linked resource."
-          example: "contributionDefinition"
-        uri:
-          type: "string"
-          description: "The URI to the related resource."
-          format: "uri"
-          example: "https://sandboxapi.deere.com/platform/contributionDefinitions/34973a25-75c0-48a9-a414-7d61587b3e37"
-    CreateAsset:
-      required:
-        - "title"
-        - "assetCategory"
-        - "assetType"
-        - "assetSubType"
-        - "links"
-      type: "object"
-      description: "A networked physical device, an IOT device, with the ability to broadcast geolocations and measurements"
-      properties:
-        "@type":
-          type: "string"
-          example: "ContributedAsset"
-        title:
-          type: "string"
-          description: "The name of the Asset."
-          example: "McGill 7000"
-        assetCategory:
-          $ref: "#/components/schemas/AssetCategory"
-        assetType:
-          $ref: "#/components/schemas/AssetType"
-        assetSubType:
-          $ref: "#/components/schemas/AssetSubType"
-    CreatePostLink:
-      properties:
-        contributionDefinition:
-          description: "Contribution Definition Link."
-          example: "https://sandboxapi.deere.com/platform/contributionDefinitions/DEFINITION_ID"
     CreatePostValues:
       properties:
         title:
@@ -1093,39 +909,8 @@ components:
                 example: "some error message"
         otherAttributes:
           type: "object"
-    LastKnownLocation:
-      allOf:
-        - $ref: "#/components/schemas/AssetLocationBase"
-      description: "The Asset Location with the most recent `timestamp`"
-    MeasurementData:
-      required:
-        - "name"
-        - "value"
-        - "unit"
-      type: "object"
-      properties:
-        name:
-          description: "representation for which to capture data sandardized via the [ADAPT Representation System](https://github.com/ADAPT/ADAPT/blob/develop/source/Representation/Resources/RepresentationSystem.xml)"
-          type: "string"
-          example: "vrSoilTemperature"
-        value:
-          description: "measurement reading"
-          type: "string"
-          example: "46.2"
-        unit:
-          description: "unit of measure - the basis for any conversion sandardized via the [ADAPT Unit System](https://github.com/ADAPT/ADAPT/blob/develop/source/Representation/Resources/UnitSystem.xml)"
-          type: "string"
-          example: "F"
-    UpdateAsset:
-      allOf:
-        - type: "object"
-          properties:
-            id:
-              type: "string"
-              format: "uuid"
-              description: "The ID of the Asset. Optional, but if included it must match the URL parameter for Asset Id."
-              example: "b9d96332-93c7-44ae-ac86-eed8727f13c7"
-        - $ref: "#/components/schemas/CreateAsset"
+    AssetGetValues:
+      $ref: "#/components/schemas/AssetCollectionGetValue"
   securitySchemes:
     OAuth2:
       type: "oauth2"

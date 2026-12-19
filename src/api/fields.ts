@@ -40,6 +40,52 @@ export class FieldsApi {
   }
 
   /**
+   * Merge child fields into a parent field
+   * @description Merges the child fields provided in the request into the
+   * parent field identified by fieldId. Requires the MERGE_UNMERGE permission
+   * on the organization, and access to the parent field and to every child
+   * field. Note: this path uses field (singular).
+   * @generated from POST /organizations/{orgId}/field/{fieldId}/merge
+   */
+  async merge(
+    orgId: string,
+    fieldId: string,
+    data: components['schemas']['FieldMergeUnmergeRequest'],
+    options?: RequestOptions
+  ): Promise<components['schemas']['FieldMergeUnmerge']> {
+    const path = `/organizations/${encodePathParam('orgId', orgId)}/field/${encodePathParam('fieldId', fieldId)}/merge`;
+    return this.client.post<components['schemas']['FieldMergeUnmerge']>(
+      this.spec,
+      path,
+      data,
+      options
+    );
+  }
+
+  /**
+   * Unmerge child fields from a parent field
+   * @description Unmerges the child fields provided in the request from the
+   * parent field identified by fieldId. Requires the MERGE_UNMERGE permission
+   * on the organization, and access to the parent field and to every child
+   * field. Note: this path uses field (singular).
+   * @generated from POST /organizations/{orgId}/field/{fieldId}/unmerge
+   */
+  async unmerge(
+    orgId: string,
+    fieldId: string,
+    data: components['schemas']['FieldMergeUnmergeRequest'],
+    options?: RequestOptions
+  ): Promise<components['schemas']['FieldMergeUnmerge']> {
+    const path = `/organizations/${encodePathParam('orgId', orgId)}/field/${encodePathParam('fieldId', fieldId)}/unmerge`;
+    return this.client.post<components['schemas']['FieldMergeUnmerge']>(
+      this.spec,
+      path,
+      data,
+      options
+    );
+  }
+
+  /**
    * Retrieve all of the Fields for an Organization
    * @generated from GET /organizations/{orgId}/fields
    */
@@ -162,6 +208,25 @@ export class FieldsApi {
   }
 
   /**
+   * Get child fields merged into a field
+   * @description Returns the child fields that are merged into the parent field
+   * identified by fieldId.
+   * @generated from GET /organizations/{orgId}/fields/{fieldId}/children
+   */
+  async listChildren(
+    orgId: string,
+    fieldId: string,
+    options?: RequestOptions
+  ): Promise<PaginatedResponse<components['schemas']['FieldDisplay']>> {
+    const path = `/organizations/${encodePathParam('orgId', orgId)}/fields/${encodePathParam('fieldId', fieldId)}/children`;
+    return this.client.get<PaginatedResponse<components['schemas']['FieldDisplay']>>(
+      this.spec,
+      path,
+      options
+    );
+  }
+
+  /**
    * Get Farm by organization and fieldId
    * @description This api is designed to get farms within an organization and
    * for provided fieldId
@@ -182,6 +247,21 @@ export class FieldsApi {
       path,
       options
     );
+  }
+
+  /**
+   * Get the parent field of a merged child field
+   * @description Returns the parent field that the child field identified by
+   * fieldId is merged into.
+   * @generated from GET /organizations/{orgId}/fields/{fieldId}/parent
+   */
+  async getParent(
+    orgId: string,
+    fieldId: string,
+    options?: RequestOptions
+  ): Promise<components['schemas']['ParentFieldResponse']> {
+    const path = `/organizations/${encodePathParam('orgId', orgId)}/fields/${encodePathParam('fieldId', fieldId)}/parent`;
+    return this.client.get<components['schemas']['ParentFieldResponse']>(this.spec, path, options);
   }
 }
 

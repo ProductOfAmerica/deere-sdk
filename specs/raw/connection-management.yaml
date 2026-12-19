@@ -30,29 +30,79 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ConnectionsResponse"
+              examples:
+                No Header:
+                  value:
+                    total: 1
+                    links:
+                      - "@type": "Link"
+                        rel: "self"
+                        uri: "https://api.deere.com/platform/connections"
+                    values:
+                      - id: "abc123"
+                        orgId: 2551
+                        partnerOrgId: 2101
+                        orgName: "Spahn Ranch"
+                        created: "2020-01-01T00:00:00Z"
+                        permissions: "[1001, 1002]"
+                        links:
+                          - "@type": "Link"
+                            rel: "delete"
+                            uri: "https://api.deere.com/platform/connections/abc123"
   /connections/{connectionId}:
     delete:
       summary: "Delete connection by connection ID"
       description: "Remove specific connection by ID"
-      parameters:
-        - $ref: "#/components/parameters/ConnectionId"
       security:
         - OAuth2:
             - "connections"
+      parameters:
+        - $ref: "#/components/parameters/ConnectionId"
       responses:
         "204":
           $ref: "#/components/responses/Deleted"
         "403":
           $ref: "#/components/responses/Forbidden"
+    get:
+      summary: "Retrieve a single connection by connection ID"
+      description: "Retrieve a single connection by ID. Calling client must be associated with the connection to view it."
+      security:
+        - OAuth2:
+            - "connections"
+      parameters:
+        - $ref: "#/components/parameters/ConnectionId"
+      responses:
+        "200":
+          description: "A single connection"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConnectionV2"
+              examples:
+                No Header:
+                  value:
+                    id: "abc123"
+                    orgId: 2551
+                    partnerOrgId: 2101
+                    orgName: "Spahn Ranch"
+                    created: "2020-01-01T00:00:00Z"
+                    createdBy: "johndoe123"
+                    permissions: "[1001, 1002]"
+                    links:
+                      - "@type": "Link"
+                        rel: "get"
+                        uri: "https://api.deere.com/platform/connections/abc123"
+        "403":
+          description: "Requester not authorized to view the requested connection"
   /organizations/{orgId}/connections:
     delete:
       summary: "Delete all partner connections by Org Id"
       description: "Remove all connections between the calling application and the org. This includes all partner connections."
-      parameters:
-        - $ref: "#/components/parameters/OrgId"
       security:
         - OAuth2:
             - "connections"
+      parameters:
+        - $ref: "#/components/parameters/OrgId"
       responses:
         "204":
           $ref: "#/components/responses/Deleted"
@@ -70,7 +120,7 @@ components:
         example: "123456"
     CreatedAfter:
       in: "query"
-      name: "createdAfter"
+      name: "createdAfter,"
       description: "ISO 8601 DateTime to filter the responses to only those created after the supplied date"
       required: false
       schema:
@@ -129,21 +179,68 @@ components:
           description: "Link to the delete action"
           items:
             $ref: "#/components/schemas/Link"
+    ConnectionV2:
+      type: "object"
+      required:
+        - "id"
+        - "orgId"
+      properties:
+        id:
+          type: "string"
+          example: "abc123"
+        orgId:
+          type: "integer"
+          format: "int32"
+          example: 2551
+        partnerOrgId:
+          type: "integer"
+          format: "int32"
+          example: 2101
+        orgName:
+          type: "string"
+          description: "Name of the organization"
+          example: "Spahn Ranch"
+        createdBy:
+          type: "string"
+          description: "ID of the user that created the connection"
+          example: "johndoe123"
+        created:
+          type: "string"
+          description: "ISO date the connection was created."
+          example: "2020-01-01T00:00:00Z"
+        permissions:
+          type: "array"
+          description: "An array of permission IDs for the connection"
+          example: "[1001, 1002]"
+        links:
+          type: "array"
+          description: "Link to the delete action"
+          items:
+            $ref: "#/components/schemas/Link"
+      example:
+        id: "abc123"
+        orgId: 2551
+        partnerOrgId: 2101
+        orgName: "Spahn Ranch"
+        createdBy: "johndoe123"
+        created: "2020-01-01T00:00:00Z"
+        permissions: "[1001, 1002]"
     ConnectionsResponse:
       type: "object"
+      required:
+        - "links"
+        - "total"
+        - "values"
       properties:
         links:
-          required: true
           type: "array"
           items:
             $ref: "#/components/schemas/Link"
         total:
-          required: true
           type: "integer"
           format: "int32"
           example: 1
         values:
-          required: true
           type: "array"
           items:
             $ref: "#/components/schemas/Connection"
@@ -163,3 +260,7 @@ components:
           required: true
           type: "string"
           example: "https://api.deere.com/platform/connections/abc123"
+      example:
+        "@type": "Link"
+        rel: "get"
+        uri: "https://api.deere.com/platform/connections/abc123"

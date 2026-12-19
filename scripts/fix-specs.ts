@@ -20,10 +20,12 @@ import {
   loadRoutingOverrides,
   type RoutingOverrides,
 } from './lib/routing-overrides.js';
+import { restoreAssetSchemas } from './lib/spec-asset-schemas.js';
 import { redactSpecContent } from './lib/spec-redactor.js';
 import { applyRelocations, RELOCATIONS } from './lib/spec-relocations.js';
 import { retainEnumValues } from './lib/spec-retained-enums.js';
 import {
+  fixParameterNames,
   fixProseEnums,
   isDocumentationKey,
   isRecord,
@@ -47,7 +49,10 @@ const TYPE_FIXES: Record<
   datetime: { type: 'string', format: 'date-time' },
   'date-time': { type: 'string', format: 'date-time' },
   'Asset array': { type: 'array', items: { type: 'object' } },
+  'array of Link objects': { type: 'array', items: { type: 'object' } },
   'Location object': { type: 'object' },
+  // Deere's type for `@type` itself, whose values are names such as "Link".
+  type: { type: 'string' },
   '<a href= "#measurement-data">Measurement Data</a> array': {
     type: 'array',
     items: { type: 'object' },
@@ -745,6 +750,22 @@ function fixSpec(
     if (restoredItemRefs > 0) {
       console.log(`  Restored ${restoredItemRefs} equipment list-envelope item ref(s)`);
     }
+  }
+
+  // Keep the published types of three Assets reads whose schemas Deere rewrote
+  // (scripts/lib/spec-asset-schemas.ts). After fixTypes, whose type names it
+  // relies on.
+  if (specName === 'assets') {
+    for (const applied of restoreAssetSchemas(spec)) {
+      console.log(`  Restored: ${applied}`);
+    }
+  }
+
+  // Correct misprinted query parameter names (PARAMETER_NAME_FIXES in
+  // spec-utils): the name is what a generated method sends.
+  const fixedParameterNames = fixParameterNames(spec, specName);
+  if (fixedParameterNames > 0) {
+    console.log(`  Fixed ${fixedParameterNames} parameter name(s)`);
   }
 
   // Drop or replace enum values that are documentation text (PROSE_ENUM_FIXES

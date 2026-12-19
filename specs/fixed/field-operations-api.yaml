@@ -920,6 +920,10 @@ components:
                 type: "integer"
                 format: "int64"
                 example: 70
+          examples:
+            No Header:
+              value:
+                total: 70
     FieldOperationMeasurementOrImage:
       description: "An object of Field Operation Measurements or image"
       content:
@@ -956,6 +960,26 @@ components:
                 type: "array"
                 items:
                   $ref: "#/components/schemas/FieldOperationMeasurementType"
+          examples:
+            No Header:
+              value:
+                links:
+                  - organization: "https://sandboxapi.deere.com/platform/organizations/123456"
+                    field: "https://sandboxapi.deere.com/platform/organizations/123456/fields/d61b83f4-3a12-431e-8010-596f2466dc27"
+                    fieldOperation: "https://sandboxapi.deere.com/platform/fieldOperations/MjIzMDMxXzU4NDFkZGY1/measurementType/TillageDepthTarget"
+                    measurementType: "https://sandboxapi.deere.com/platform/fieldOperations/MjIzMDMxXzU4NDFkZGY1/measurementTypes/TillageDepthTarget"
+                total: 1
+                values:
+                  - measurementName: "TillageDepthTarget"
+                    measurementCategory: "Target"
+                    area:
+                      value: 0.72
+                      unitId: "ha"
+                    averageDepth:
+                      value: 15.24
+                      unitId: "cm"
+                    value: 15
+                    unitId<sup><a href='#measurement-additional-units'>2</a></sup>: "cm"
         application/vnd.deere.axiom.v3.image+json:
           schema:
             type: "object"
@@ -1306,6 +1330,9 @@ components:
         application/vnd.deere.axiom.v3+json:
           schema:
             type: "object"
+          examples:
+            No Header:
+              value: {}
     RequestHasNotBeenAccepted:
       description: "Not Acceptable. Expected in case of TILLAGE operation."
     RequestedOperationNotSupported:
@@ -2188,7 +2215,7 @@ components:
           description: "Two coordinates that represent the corners of the image when overlaid onto a Web Mercator projection1. Includes minimumLatitude, minimumLongitude, maximumLatitude, and maximumLongitude."
         unitId:
           type: "string"
-          description: "Numeric values in the legend's ranges are measurements in this unit. The unit depends on the Accept-UOM-System header for the MapImage request."
+          description: "Numeric values in the legend\\'s ranges are measurements in this unit. The unit depends on the Accept-UOM-System header for the MapImage request."
           example: "cm"
         ranges:
           example: "See sample response below."
@@ -2410,10 +2437,10 @@ components:
           example: "https://sandboxapi.deere.com/platform/organizations/123456/fields/d61b83f4-3a12-431e-8010-596f2466dc27"
           description: "Fields Link."
         fieldOperation:
-          example: "https://sandboxapi.deere.com/platform/fieldOperations/MjIzMDMxXzU4NDFkMDM2YTA2ZDkwMDk3MGYyNDJkNA"
+          example: "https://sandboxapi.deere.com/platform/fieldOperations/MjIzMDMxXzU4NDFkZGY1/measurementType/TillageDepthTarget"
           description: "Field Operations Link."
         measurementType:
-          example: "https://sandboxapi.deere.com/platform/fieldOperations/MjIzMDMxXzU4NDFkMDM2YTA2ZDkwMDk3MGYyNDJkNA/measurementTypes/TillageDepthTarget"
+          example: "https://sandboxapi.deere.com/platform/fieldOperations/MjIzMDMxXzU4NDFkZGY1/measurementTypes/TillageDepthTarget"
           description: "Field Operation Measurements Link."
     MapExtent:
       type: "object"

@@ -43,6 +43,92 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/organizations/{orgId}/field/{fieldId}/merge': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Merge child fields into a parent field
+     * @description Merges the child fields provided in the request into the parent field identified by fieldId. Requires the MERGE_UNMERGE permission on the organization, and access to the parent field and to every child field. Note: this path uses field (singular).
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description The ID of the organization */
+          orgId: components['parameters']['OrgId'];
+          /** @description field guid */
+          fieldId: components['parameters']['FieldId'];
+        };
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          'application/vnd.deere.axiom.v3+json': components['schemas']['FieldMergeUnmergeRequest'];
+        };
+      };
+      responses: {
+        200: components['responses']['MergeUnmergeResponse'];
+        400: components['responses']['ValidationErrorForMergeUnmerge'];
+        403: components['responses']['DoesNotHaveAccessToOrgOrField'];
+        404: components['responses']['OrgOrFieldNotFound'];
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/organizations/{orgId}/field/{fieldId}/unmerge': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Unmerge child fields from a parent field
+     * @description Unmerges the child fields provided in the request from the parent field identified by fieldId. Requires the MERGE_UNMERGE permission on the organization, and access to the parent field and to every child field. Note: this path uses field (singular).
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description The ID of the organization */
+          orgId: components['parameters']['OrgId'];
+          /** @description field guid */
+          fieldId: components['parameters']['FieldId'];
+        };
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          'application/vnd.deere.axiom.v3+json': components['schemas']['FieldMergeUnmergeRequest'];
+        };
+      };
+      responses: {
+        200: components['responses']['MergeUnmergeResponse'];
+        400: components['responses']['ValidationErrorForMergeUnmerge'];
+        403: components['responses']['DoesNotHaveAccessToOrgOrField'];
+        404: components['responses']['OrgOrFieldNotFound'];
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/organizations/{orgId}/fields': {
     parameters: {
       query?: never;
@@ -211,6 +297,44 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/organizations/{orgId}/fields/{fieldId}/children': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get child fields merged into a field
+     * @description Returns the child fields that are merged into the parent field identified by fieldId.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description The ID of the organization */
+          orgId: components['parameters']['OrgId'];
+          /** @description field guid */
+          fieldId: components['parameters']['FieldId'];
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        200: components['responses']['ChildFieldsReturned'];
+        403: components['responses']['DoesNotHaveAccessToOrgOrField'];
+        404: components['responses']['OrgOrFieldNotFound'];
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/organizations/{orgId}/fields/{fieldId}/farms': {
     parameters: {
       query?: never;
@@ -242,6 +366,44 @@ export interface paths {
         200: components['responses']['FarmsReturned'];
         403: components['responses']['DoesNotHaveAccessToOrg'];
         404: components['responses']['OrgOrFieldNotFound'];
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/organizations/{orgId}/fields/{fieldId}/parent': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get the parent field of a merged child field
+     * @description Returns the parent field that the child field identified by fieldId is merged into.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description The ID of the organization */
+          orgId: components['parameters']['OrgId'];
+          /** @description field guid */
+          fieldId: components['parameters']['FieldId'];
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        200: components['responses']['ParentFieldReturned'];
+        403: components['responses']['DoesNotHaveAccessToOrg'];
+        404: components['responses']['ParentFieldNotFound'];
       };
     };
     put?: never;
@@ -310,6 +472,15 @@ export interface components {
       active?: boolean;
       /** @description Indicates whether the contained area is irrigated */
       irrigated?: boolean;
+    };
+    ChildFieldsResponse: {
+      links?: components['schemas']['Link'][];
+      /**
+       * Format: int32
+       * @example 1
+       */
+      total?: number;
+      values?: components['schemas']['FieldDisplay'][];
     };
     Client: {
       /** @example Client */
@@ -382,6 +553,42 @@ export interface components {
       '@Type'?: string;
       farms?: components['schemas']['Farm'][];
     };
+    FieldDisplay: {
+      /** @example FieldDisplay */
+      '@type'?: string;
+      /**
+       * Format: uuid
+       * @description The unique identifier of the child field
+       * @example 9369f3f6-2428-4bba-bf64-0a19cdaf007d
+       */
+      fieldId?: string;
+      /**
+       * @description The name of the child field
+       * @example North Field
+       */
+      name?: string;
+      /**
+       * @description The name of the farm associated with the child field
+       * @example Green Acres
+       */
+      farmName?: string;
+      /**
+       * @description The name of the client associated with the child field
+       * @example John Doe
+       */
+      clientName?: string;
+      /**
+       * @description Indicates if the field is merged
+       * @example true
+       */
+      merged?: boolean;
+      /**
+       * Format: date-time
+       * @description The date when the field was merged
+       * @example 2025-01-01T12:00:00.000Z
+       */
+      mergedDate?: string;
+    };
     FieldGuidSearches: {
       /** @example FieldGuidSearches */
       '@Type'?: string;
@@ -406,6 +613,27 @@ export interface components {
       )[];
       /** @enum {string} */
       status?: 'AVAILABLE' | 'ARCHIVED' | 'ALL';
+    };
+    FieldMergeUnmerge: {
+      /** @example FieldMergeUnmerge */
+      '@type'?: string;
+      /**
+       * @description IDs of the child fields that were merged or unmerged
+       * @example [
+       *       "c2878a14-f9f4-4eaf-b7ef-24f3da95d337"
+       *     ]
+       */
+      fields?: string[];
+      links?: components['schemas']['Link'][];
+    };
+    FieldMergeUnmergeRequest: {
+      /**
+       * @description IDs of the child fields to merge into, or unmerge from, the parent field
+       * @example [
+       *       "c2878a14-f9f4-4eaf-b7ef-24f3da95d337"
+       *     ]
+       */
+      fields?: string[];
     };
     FieldResponse: {
       /** @example Field */
@@ -510,14 +738,14 @@ export interface components {
       readonly id?: string;
       /** @example false */
       archived?: boolean;
-      /** @example https://apiqa.tal.deere.com/platform/organizations/5555/clients/22b84b4c-b651-d554-a02b-89829cd5239c */
+      /** @example https://sandboxapi.deere.com/platform/organizations/5555/clients/22b84b4c-b651-d554-a02b-89829cd5239c */
       clientUri?: string;
       readonly links?: {
         /** @example Link */
         '@type'?: string;
         /** @example self */
         rel?: string;
-        /** @example https://apiqa.tal.deere.com/platform/organizations/5555/farms/9369f3f6-2428-4bba-bf64-0a19cdaf007d */
+        /** @example https://sandboxapi.deere.com/platform/organizations/5555/farms/9369f3f6-2428-4bba-bf64-0a19cdaf007d */
         uri?: string;
       }[];
     };
@@ -622,7 +850,7 @@ export interface components {
     Link: {
       /** @example self */
       rel?: string;
-      /** @example https://sandboxapi.deere.com/platform/users/USER */
+      /** @example https://sandboxapi.deere.com/platform/users/grumpybear */
       uri?: string;
     };
     MeasurementAsDouble: {
@@ -648,6 +876,28 @@ export interface components {
       name?: string;
       /** @example 9 */
       value?: number;
+    };
+    ParentFieldResponse: {
+      /** @example Field */
+      '@type'?: string;
+      /** @example 01 */
+      name?: string;
+      /** @example false */
+      archived?: boolean;
+      /**
+       * Format: uuid
+       * @example d61b83f4-3a12-431e-8010-596f2466dc27
+       */
+      id?: string;
+      /** @description Links to related resources. The rel values returned for this endpoint are: self, clients, farms, owningOrganization, boundaries, simplifiedBoundaries, activeBoundaryAccuracyData, boundariesAccuracyData, addBoundary, fieldOperation, mapLayerSummaries, createMapLayerSummary, lastFieldOperation, baseStationAssociation, varietyLocator, guidanceLines, simplifiedGuidanceLines, addGuidanceTrack, deleteField, varietySummary, editField. */
+      links?: {
+        /** @example Link */
+        '@type'?: string;
+        /** @example self */
+        rel?: string;
+        /** @example https://sandboxapi.deere.com/platform/organizations/123456/fields/d61b83f4-3a12-431e-8010-596f2466dc27 */
+        uri?: string;
+      }[];
     };
     Point: {
       /** @example Point */
@@ -680,6 +930,15 @@ export interface components {
     };
   };
   responses: {
+    /** @description Child fields merged into the parent field */
+    ChildFieldsReturned: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        'application/vnd.deere.axiom.v3+json': components['schemas']['ChildFieldsResponse'];
+      };
+    };
     /** @description Field successfully created */
     Created: {
       headers: {
@@ -687,7 +946,9 @@ export interface components {
         Location?: string;
         [name: string]: unknown;
       };
-      content?: never;
+      content: {
+        'application/vnd.deere.axiom.v3+json': unknown;
+      };
     };
     /** @description Field deleted. If the client and farm has only this field the client and farm will be deleted */
     Deleted: {
@@ -700,6 +961,13 @@ export interface components {
     };
     /** @description Invalid access to organization */
     DoesNotHaveAccessToOrg: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content?: never;
+    };
+    /** @description Access denied, for example: * Caller does not have access to the organization * Caller does not have access to the requested field, or to one or more child fields * Merge/unmerge only: caller does not have the MERGE_UNMERGE permission on the organization */
+    DoesNotHaveAccessToOrgOrField: {
       headers: {
         [name: string]: unknown;
       };
@@ -743,6 +1011,15 @@ export interface components {
         'application/vnd.deere.axiom.v3+json': components['schemas']['FieldsResponse'];
       };
     };
+    /** @description The child fields that were merged into, or unmerged from, the parent field */
+    MergeUnmergeResponse: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        'application/vnd.deere.axiom.v3+json': components['schemas']['FieldMergeUnmerge'];
+      };
+    };
     /** @description Organization not found */
     OrgNotFound: {
       headers: {
@@ -757,6 +1034,22 @@ export interface components {
       };
       content?: never;
     };
+    /** @description Parent field not found, for example: * The organization or field does not exist * The field is not merged into a parent field */
+    ParentFieldNotFound: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content?: never;
+    };
+    /** @description Success */
+    ParentFieldReturned: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        'application/vnd.deere.axiom.v3+json': components['schemas']['ParentFieldResponse'];
+      };
+    };
     /** @description Field successfully updated */
     Updated: {
       headers: {
@@ -768,6 +1061,13 @@ export interface components {
     };
     /** @description The possible errors are: * CFF_CLIENT_ID_ALREADY_EXISTS * CFF_BAD_CLIENT_ID * CFF_CLIENT_ID_NAME_CONFLICT * CFF_CLIENT_ID_NOT_FOUND * CFF_CLIENT_NAME_ALREADY_EXISTS * CFF_EMPTY_CLIENT_NAME * CFF_CLIENT_NAME_EXCEEDS_255_CHARS * CFF_DUPLICATE_GUID_WITHIN_DOCUMENT * CFF_FARM_EXISTS_UNDER_DIFFERENT_CLIENT * CFF_FARM_ID_ALREADY_EXISTS * CFF_BAD_FARM_ID * CFF_FARM_ID_NAME_CONFLICT * CFF_FARM_ID_NOT_FOUND * CFF_FARM_NAME_ALREADY_EXISTS * CFF_EMPTY_FARM_NAME * CFF_FARM_NAME_EXCEEDS_255_CHARS * CFF_ALREADY_EXISTS_ACTIVE * CFF_ALREADY_EXISTS_ARCHIVED * CFF_ALREADY_EXISTS_MERGED * CFF_FIELD_ID_ALREADY_EXISTS * CFF_BAD_FIELD_ID * CFF_FIELD_NAME_ALREADY_EXISTS * CFF_EMPTY_FIELD_NAME * CFF_FIELD_NAME_EXCEEDS_255_CHARS * CFF_MISSING_REQUEST_BODY * CFF_OUTDATED_REQUEST * CFF_USER_LAST_MODIFIED_CLIPPED */
     ValidationErrorForCreate: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content?: never;
+    };
+    /** @description Validation error for merge/unmerge operation, for example: * Empty fields list * Parent field ID is also listed as a child field * One or more child fields are already merged (merge) * Parent field is already merged (merge) */
+    ValidationErrorForMergeUnmerge: {
       headers: {
         [name: string]: unknown;
       };

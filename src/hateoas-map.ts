@@ -135,6 +135,11 @@ export const HATEOAS_MAP: Record<string, HateoasRoute> = {
     rel: 'boundaries',
     parentSpec: 'fields',
   },
+  '/organizations/{orgId}/fields/{fieldId}/children': {
+    parentPath: '/organizations/{orgId}/fields/{fieldId}',
+    rel: 'children',
+    parentSpec: 'fields',
+  },
   '/organizations/{orgId}/fields/{fieldId}/farms': {
     parentPath: '/organizations/{orgId}/fields/{fieldId}',
     rel: 'farms',
@@ -153,6 +158,11 @@ export const HATEOAS_MAP: Record<string, HateoasRoute> = {
   '/organizations/{orgId}/fields/{fieldId}/guidanceLines': {
     parentPath: '/organizations/{orgId}/fields/{fieldId}',
     rel: 'guidanceLines',
+    parentSpec: 'fields',
+  },
+  '/organizations/{orgId}/fields/{fieldId}/parent': {
+    parentPath: '/organizations/{orgId}/fields/{fieldId}',
+    rel: 'parent',
     parentSpec: 'fields',
   },
   '/organizations/{orgId}/fields/{id}/mapLayerSummaries': {

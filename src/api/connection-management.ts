@@ -54,6 +54,20 @@ export class ConnectionManagementApi {
   }
 
   /**
+   * Retrieve a single connection by connection ID
+   * @description Retrieve a single connection by ID. Calling client must be
+   * associated with the connection to view it.
+   * @generated from GET /connections/{connectionId}
+   */
+  async get(
+    connectionId: string,
+    options?: RequestOptions
+  ): Promise<components['schemas']['ConnectionV2']> {
+    const path = `/connections/${encodePathParam('connectionId', connectionId)}`;
+    return this.client.get<components['schemas']['ConnectionV2']>(this.spec, path, options);
+  }
+
+  /**
    * Delete connection by connection ID
    * @description Remove specific connection by ID
    * @generated from DELETE /connections/{connectionId}

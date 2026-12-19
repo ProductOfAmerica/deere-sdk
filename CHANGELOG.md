@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.5.0] - 2026-12-18
+
+### Added
+- `deere.fields.merge` and `deere.fields.unmerge`, which merge child fields into a parent field and undo it, and `deere.fields.listChildren` and `deere.fields.getParent`, which read what is merged. John Deere requires the MERGE_UNMERGE permission on the organization for the first two.
+- `deere.connectionManagement.get(connectionId)`, which returns one connection.
+
+### Changed
+- The types of the Assets reads follow John Deere's rewritten document (first seen 2026-12-11). The items of `deere.assets.list` and `listAll` are typed as the asset itself (`id`, `title`, `assetCategory` and so on), where they were typed as the page around it, so code that read `['Asset Details']` from them no longer compiles. An asset location has an `id`, its `geometry` is a string, and its `measurementData` entries have typed fields. A catalog item has an `assetIcon`. No Assets method changed its parameters or the type it returns by name.
+- `Types.Assets.components['schemas']` no longer has the schemas John Deere removed from its document, such as `Asset`, `CreateAsset` and `MeasurementData`. No method used them.
+- John Deere now describes the response of `deere.assets.getAssetcatalog` as a bare array. Which shape the API sends has not been measured, so its type keeps `values`.
+
 ## [3.4.1] - 2026-12-09
 
 ### Changed

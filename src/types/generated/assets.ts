@@ -176,145 +176,71 @@ export interface components {
       }[];
       otherAttributes?: Record<string, never>;
     };
-    Asset: components['schemas']['UpdateAsset'] & {
-      /**
-       * Format: date-time
-       * @description A timestamp of the date and time the last operation was performed on this item.
-       */
-      readonly lastModifiedDate?: string;
-      lastKnownLocation?: components['schemas']['LastKnownLocation'];
-    };
-    AssetCatalogCollection: components['schemas']['CollectionBase'] & {
-      values?: components['schemas']['AssetCatalogItem'][];
-    };
     AssetCatalogGet: {
+      /**
+       * @description type of object being returned
+       * @example ContributedCatalogItem
+       */
+      '@type'?: string;
       /**
        * @description Asset Category
        * @example DEVICE
        */
       assetCategory?: string;
       /**
-       * @description Asset Type
-       * @example SENSOR
+       * @description icon associated with asset
+       * @example truck
        */
-      assetType?: string;
+      assetIcon?: string;
       /**
        * @description Asset Sub Type
        * @example OTHER
        */
       assetSubType?: string;
-    };
-    AssetCatalogItem: {
-      /** @example ContributedCatalogItem */
-      '@type'?: string;
-      assetCategory: components['schemas']['AssetCategory'];
-      assetType: components['schemas']['AssetType'];
-      assetSubType: components['schemas']['AssetSubType'];
-      links?: {
-        /**
-         * @description Links relavent to exploring the collection.
-         * @example self
-         */
-        rel?: string;
-        /**
-         * Format: uri
-         * @description The URI to the related resource.
-         * @example https://sandboxapi.deere.com/platform/resources/61265
-         */
-        uri?: string;
-      }[];
-    };
-    /** @example DEVICE */
-    AssetCategory: string;
-    AssetCollection: components['schemas']['CollectionBase'] & {
-      values?: components['schemas']['Asset'][];
+      /**
+       * @description Asset Type
+       * @example SENSOR
+       */
+      assetType?: string;
     };
     AssetCollectionGetLink: {
       /**
-       * @description This Asset List Link.
+       * @description type of object being returned
+       * @example Link
+       */
+      '@type'?: string;
+      /**
+       * @description describes what the url points to relative to the endpoint being called
+       * @example self
+       */
+      rel?: string;
+      /**
+       * @description relative url to the resource being retrieved
        * @example https://sandboxapi.deere.com/platform/organizations/ORG_ID/assets
        */
-      self?: unknown;
-      /**
-       * @description Organizations Link.
-       * @example https://sandboxapi.deere.com/platform/organizations/ORG_ID
-       */
-      organization?: unknown;
-      /**
-       * @description Link to get location data for the asset.
-       * @example https://sandboxapi.deere.com/platform/assets/ASSET_ID/locations
-       */
-      locations?: unknown;
-    };
-    AssetCollectionGetLink2: {
-      /**
-       * @description Organizations Link.
-       * @example https://sandboxapi.deere.com/platform/organizations/ORG_ID
-       */
-      organization?: unknown;
-      /**
-       * @description Link to get location data for the asset.
-       * @example https://sandboxapi.deere.com/platform/assets/ASSET_ID/locations
-       */
-      locations?: unknown;
+      uri?: string;
     };
     AssetCollectionGetValue: {
       /**
-       * @description Links to related resources in the Deere ecosystem.
-       * @example See "Available Links" below
+       * @description type of value being returned
+       * @example ContributedAsset
        */
-      links?: unknown[];
+      '@type'?: string;
       /**
-       * @description Count of Assets in response
-       * @example 3
+       * @description Asset Category
+       * @example DEVICE
        */
-      total?: number;
+      assetCategory?: string;
       /**
-       * @description The primary resource listing.
-       * @example ---
+       * @description Asset Sub Type
+       * @example OTHER
        */
-      values?: unknown[];
-      'Asset Details'?: {
-        /**
-         * Format: uuid
-         * @description The ID of the asset.
-         * @example ab2c95d0-48ec-47f9-9fce-9ff42107c662
-         */
-        id?: string;
-        /**
-         * @description The name of the asset.
-         * @example Water sensor
-         */
-        title?: string;
-        /**
-         * @description Asset Category
-         * @example DEVICE
-         */
-        assetCategory?: string;
-        /**
-         * @description Asset Type
-         * @example SENSOR
-         */
-        assetType?: string;
-        /**
-         * @description Asset Sub Type
-         * @example OTHER
-         */
-        assetSubType?: string;
-        /**
-         * Format: date-time
-         * @description A timestamp of the date and time the last operation was performed on this item. All timestamps follow the ISO 8601 standard format.
-         * @example 2015-04-30T10:23:50.000Z
-         */
-        lastModifiedDate?: string;
-        /**
-         * @description The Asset Location with the most recent timestamp. Included if embed is requested.
-         * @example See sample response below
-         */
-        lastKnownLocation?: Record<string, never>;
-      };
-    };
-    AssetGetValues: {
+      assetSubType?: string;
+      /**
+       * @description Asset Type
+       * @example SENSOR
+       */
+      assetType?: string;
       /**
        * Format: uuid
        * @description The ID of the asset.
@@ -322,54 +248,58 @@ export interface components {
        */
       id?: string;
       /**
+       * Format: date-time
+       * @description A timestamp of the date and time the last operation was performed on this item. All timestamps follow the ISO 8601 standard format.
+       * @example 2015-04-30T10:23:50.000Z
+       */
+      lastModifiedDate?: string;
+      /** @description array containing links to self, organization, locations, and lastKnownLocation */
+      links?: unknown[];
+      /**
        * @description The name of the asset.
        * @example Water sensor
        */
       title?: string;
-      /**
-       * @description Asset Category
-       * @example DEVICE
-       */
-      assetCategory?: string;
-      /**
-       * @description Asset Type
-       * @example SENSOR
-       */
-      assetType?: string;
-      /**
-       * @description Asset Sub Type
-       * @example OTHER
-       */
-      assetSubType?: string;
-      /**
-       * Format: date-time
-       * @description All timestamps follow the ISO 8601 standard format.
-       * @example 2015-04-30T10:23:50.000Z
-       */
-      lastModifiedDate?: string;
-      /**
-       * @description Location data about the asset. Included if embed is requested.
-       * @example See sample response below
-       */
+      /** @description The most recent asset location. Included if embed is requested. */
       lastKnownLocation?: Record<string, never>;
     };
     AssetIdValue: {
       /**
+       * @description type of object being returned
+       * @example ContributedAssetLocation
+       */
+      '@type'?: string;
+      /** @description holds geometry data */
+      geometry?: string;
+      /**
+       * Format: uuid
+       * @description id of the ContributedAssetLocation
+       */
+      id?: string;
+      measurementData?: {
+        /**
+         * @description type of object being returned
+         * @example BasicMeasurement
+         */
+        '@type'?: string;
+        /**
+         * Format: uuid
+         * @description id of the BasicMeasurement
+         */
+        id?: string;
+        /** @description name of the measurement */
+        name?: string;
+        /** @description unit of measurement */
+        unit?: string;
+        /** @description value of measurement */
+        value?: string;
+      }[];
+      /**
        * Format: date-time
-       * @description All timestamps follow the ISO 8601 standard format.
-       * @example 2015-04-30T10:23:50.000Z
+       * @description timestamp associated with the location
+       * @example 2017-09-17T21:29:59.000Z
        */
       timestamp?: string;
-      /**
-       * @description GeoJSON representation of the asset location.
-       * @example See sample request below.
-       */
-      geometry?: unknown;
-      /**
-       * @description List of measurement data to be associated with the asset.
-       * @example See sample request below
-       */
-      measurementData?: unknown[];
     };
     AssetIdValuePost: {
       /**
@@ -380,7 +310,7 @@ export interface components {
       timestamp?: string;
       /**
        * @description GeoJSON representation of the asset location.
-       * @example See sample request below.
+       * @example "{\"type\": \"Feature\", \"geometry\": {\"geometries\": [{\"coordinates\": [-93.776179, 40.967857], \"type\": \"Point\"}], \"type\": \"GeometryCollection\"}}"
        */
       geometry?: string;
       /**
@@ -388,83 +318,6 @@ export interface components {
        * @example See sample request below
        */
       measurementData?: unknown[];
-    };
-    /** @description A point in time geolocation or measurments broadcast by an Asset, a series of Asset Locations track an Asset's movement and/or measurement changes. Either `geometry` or `measurementData` is required and both are allowed. */
-    AssetLocation: components['schemas']['AssetLocationBase'];
-    AssetLocationBase: {
-      /** @example ContributedAssetLocation */
-      '@type'?: string;
-      /**
-       * Format: date-time
-       * @description ISO 8601 Date and time in UTC the `measurementData` and/or `geometry` were recorded by the Asset
-       * @example 2019-07-12T21:29:50.000Z
-       */
-      timestamp: string;
-      /**
-       * @description stringified [GeoJSON Point (RFC 7946)](https://tools.ietf.org/html/rfc7946#section-3.1.2) identifying the Asset geolocation
-       * @example { "type": "Feature", "geometry": { "geometries": [ { "coordinates": [ -94.5609911, 42.3428859 ], "type": "Point" } ], "type": "GeometryCollection" } }
-       */
-      geometry?: string;
-      measurementData?: components['schemas']['MeasurementData'][];
-    };
-    AssetLocationCollection: components['schemas']['CollectionBase'] & {
-      values?: components['schemas']['AssetLocation'][];
-    };
-    /** @example ENVIRONMENTAL */
-    AssetSubType: string;
-    /** @example SENSOR */
-    AssetType: string;
-    CollectionBase: {
-      links?: {
-        /**
-         * @description Links relavent to exploring the collection.
-         * @example self
-         */
-        rel?: string;
-        /**
-         * Format: uri
-         * @description The URI to the related resource.
-         * @example https://sandboxapi.deere.com/platform/resources/61265
-         */
-        uri?: string;
-      }[];
-      /** @example 1 */
-      total?: number;
-    };
-    ContributionDefinitionLink: {
-      /** @example Link */
-      '@type'?: string;
-      /**
-       * @description The relation of the object to the linked resource.
-       * @example contributionDefinition
-       */
-      rel?: string;
-      /**
-       * Format: uri
-       * @description The URI to the related resource.
-       * @example https://sandboxapi.deere.com/platform/contributionDefinitions/34973a25-75c0-48a9-a414-7d61587b3e37
-       */
-      uri?: string;
-    };
-    /** @description A networked physical device, an IOT device, with the ability to broadcast geolocations and measurements */
-    CreateAsset: {
-      /** @example ContributedAsset */
-      '@type'?: string;
-      /**
-       * @description The name of the Asset.
-       * @example McGill 7000
-       */
-      title: string;
-      assetCategory: components['schemas']['AssetCategory'];
-      assetType: components['schemas']['AssetType'];
-      assetSubType: components['schemas']['AssetSubType'];
-    };
-    CreatePostLink: {
-      /**
-       * @description Contribution Definition Link.
-       * @example https://sandboxapi.deere.com/platform/contributionDefinitions/DEFINITION_ID
-       */
-      contributionDefinition?: unknown;
     };
     CreatePostValues: {
       /**
@@ -504,33 +357,7 @@ export interface components {
       }[];
       otherAttributes?: Record<string, never>;
     };
-    /** @description The Asset Location with the most recent `timestamp` */
-    LastKnownLocation: components['schemas']['AssetLocationBase'];
-    MeasurementData: {
-      /**
-       * @description representation for which to capture data sandardized via the [ADAPT Representation System](https://github.com/ADAPT/ADAPT/blob/develop/source/Representation/Resources/RepresentationSystem.xml)
-       * @example vrSoilTemperature
-       */
-      name: string;
-      /**
-       * @description measurement reading
-       * @example 46.2
-       */
-      value: string;
-      /**
-       * @description unit of measure - the basis for any conversion sandardized via the [ADAPT Unit System](https://github.com/ADAPT/ADAPT/blob/develop/source/Representation/Resources/UnitSystem.xml)
-       * @example F
-       */
-      unit: string;
-    };
-    UpdateAsset: {
-      /**
-       * Format: uuid
-       * @description The ID of the Asset. Optional, but if included it must match the URL parameter for Asset Id.
-       * @example b9d96332-93c7-44ae-ac86-eed8727f13c7
-       */
-      id?: string;
-    } & components['schemas']['CreateAsset'];
+    AssetGetValues: components['schemas']['AssetCollectionGetValue'];
   };
   responses: {
     /** @description Request */
@@ -617,10 +444,7 @@ export interface components {
         [name: string]: unknown;
       };
       content: {
-        'application/vnd.deere.axiom.v3+json': {
-          links?: unknown;
-          values?: unknown;
-        };
+        'application/vnd.deere.axiom.v3+json': components['schemas']['AssetGetValues'];
       };
     };
     /** @description The Asset Locations */
@@ -630,17 +454,14 @@ export interface components {
       };
       content: {
         'application/vnd.deere.axiom.v3+json': {
-          values?: unknown;
+          links?: unknown;
+          /**
+           * @description number of asset locations returned for asset
+           * @example 1
+           */
+          total?: number;
+          values?: components['schemas']['AssetIdValue'][];
         };
-      };
-    };
-    /** @description The Asset Location. */
-    AssetLocation: {
-      headers: {
-        [name: string]: unknown;
-      };
-      content: {
-        '*/*': components['schemas']['AssetLocation'][];
       };
     };
     /** @description Success */
@@ -661,15 +482,6 @@ export interface components {
         'application/vnd.deere.axiom.v3+json': Record<string, never>;
       };
     };
-    /** @description Created. */
-    Created: {
-      headers: {
-        /** @description https://sandboxapi.deere.com/platform/asset/1234 */
-        Location?: string;
-        [name: string]: unknown;
-      };
-      content?: never;
-    };
     /** @description A collection of Assets */
     GetOrgId: {
       headers: {
@@ -678,16 +490,14 @@ export interface components {
       content: {
         'application/vnd.deere.axiom.v3+json': {
           links?: unknown;
+          /**
+           * @description number of assets returned
+           * @example 3
+           */
+          total?: number;
           values?: unknown;
         };
       };
-    };
-    /** @description Success. */
-    Success: {
-      headers: {
-        [name: string]: unknown;
-      };
-      content?: never;
     };
   };
   parameters: {
@@ -715,13 +525,7 @@ export interface components {
     'x-deere-sign2': string;
   };
   requestBodies: never;
-  headers: {
-    /**
-     * @description URI to the created resource
-     * @example https://sandboxapi.deere.com/platform/assets/7a300c61-a663-4c2b-9ec5-967a9c5b4776/locations
-     */
-    Location: string;
-  };
+  headers: never;
   pathItems: never;
 }
 export type $defs = Record<string, never>;
@@ -745,7 +549,7 @@ export interface operations {
         };
         content: {
           'application/vnd.deere.axiom.v3+json': {
-            values?: unknown;
+            values?: components['schemas']['AssetCatalogGet'][];
           };
         };
       };
