@@ -55,7 +55,9 @@ async function main() {
     process.stdout.write(`Generating ${moduleName}...`);
 
     try {
-      execSync(`npx openapi-typescript "${inputPath}" -o "${outputPath}"`, { stdio: 'pipe' });
+      // Not npx: it quotes the command name, and cmd.exe then resolves pnpm's .cmd
+      // shim against the working directory, where the package is not.
+      execSync(`pnpm exec openapi-typescript "${inputPath}" -o "${outputPath}"`, { stdio: 'pipe' });
       const generatedSource = readFileSync(outputPath, 'utf-8');
       // Check for any HTML tags leaked into property names (not just <b>)
       const htmlInPropertyMatch = generatedSource.match(/"[^"]*<(b|sup|span|a|\/\w+)[^"]*":/);
