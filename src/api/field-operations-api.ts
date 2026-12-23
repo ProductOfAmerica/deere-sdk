@@ -128,10 +128,14 @@ export class FieldOperationsApi {
    * for no less than one hour. To download the file, perform a GET request to
    * the URL in the location header. Do not apply OAuth signing or other
    * authorization to this request - it will cause the call to fail. 406 Not
-   * Acceptable - A shapefile cannot be generated. Note the initial call for a
-   * shapefile may receive either a 202 or a 307 response, depending upon
-   * whether an up-to-date file already exists for the specified field
-   * operation. For a sample integration, see our .
+   * Acceptable - A shapefile cannot be generated. 429 Too Many Requests - The
+   * client has exceeded the rate limit of 500 requests per minute. This limit
+   * applies per client across all calls to GET /fieldOps/{operationId}. The
+   * response includes a Retry-After header indicating how many seconds to wait
+   * before retrying the request. Note the initial call for a shapefile may
+   * receive either a 202 or a 307 response, depending upon whether an
+   * up-to-date file already exists for the specified field operation. For a
+   * sample integration, see our .
    * @generated from GET /fieldOps/{operationId}
    */
   async getFieldops(
